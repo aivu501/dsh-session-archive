@@ -13,7 +13,7 @@ function boot(options, stateDir) {
   const cleanups = []
   const archived = new Set(options.archived ?? [])
   const pinned = new Set(options.pinned ?? [])
-  const calls = { archive: [], unarchive: [], detach: [] }
+  const calls = { archive: [], archiveArgs: [], unarchive: [], detach: [] }
 
   const registry = {
     get archivedSessionIds() {
@@ -25,13 +25,17 @@ function boot(options, stateDir) {
     list() {
       return options.workspaces ?? []
     },
-    async archiveSession(id) {
+    async archiveSession(id, ...args) {
       calls.archive.push(id)
+      calls.archiveArgs.push(args)
       if (Array.isArray(options.failArchive) && options.failArchive.includes(id)) {
-        // DeepSeek Harness 0.3.0-rc.5 reports refused archive admission
-        // for work that is still running as this structured Remote error.
-        const error = new Error('workspace/session-active: the session is running work')
-        error.code = 'workspace/session-active'
+        // DeepSeek Harness 0.4.0-alpha.1's WorkspaceRegistry throws this error
+        // for admitted work that is still running. It has no structured code;
+        // only the Remote Controller adds one when crossing the wire.
+        const error = new Error(`cannot archive session '${id}': the session is active (job)`)
+        error.name = 'WorkspaceActiveSessionError'
+        error.sessionId = id
+        error.activity = [{ kind: 'job' }]
         throw error
       }
       archived.add(id)
@@ -196,7 +200,7 @@ async function testScanDryRunFilters() {
       async list() {
         return {
           items: [
-            // DeepSeek Harness 0.3.0-rc.5 reports every persisted Session
+            // DeepSeek Harness 0.4.0-alpha.1 reports every persisted Session
             // without a live Agent as `agentAvailable: false`; that is the
             // normal state of an auto-archive candidate, not an exclusion.
             { sessionId: 'session-old', updatedAt: now - 40 * day, running: false, blank: false, agentAvailable: false, formatStatus: 'current' },
@@ -268,7 +272,7 @@ async function testPermanentDelete() {
     )
     const result = await service.command({ action: 'delete', sessionIds: ['session-test'] })
     assert.deepEqual(result.deleted, ['session-test'])
-    // DeepSeek Harness 0.3.0-rc.5 keeps the same SessionPersistence.open(id,
+    // DeepSeek Harness 0.4.0-alpha.1 keeps the same SessionPersistence.open(id,
     // access) contract: identity verification must never take write ownership.
     assert.deepEqual(openCalls, [{ id: 'session-test', access: 'read' }])
     assert.deepEqual(result.skipped, [])
@@ -636,7 +640,7 @@ async function testRc3ImportedSessionsDelete() {
 }
 
 /**
- * DeepSeek Harness 0.3.0-rc.5 archive admission can refuse a candidate the
+ * DeepSeek Harness 0.4.0-alpha.1 archive admission can refuse a candidate the
  * scan read as idle (running work behind the Session). The scan must record that
  * id as an archive failure and keep archiving the rest of the batch.
  */
@@ -667,6 +671,7 @@ async function testScanContinuesPastArchiveRefusal() {
     assert.equal(result.failed[0].sessionId, 'session-busy')
     assert.equal(result.failed[0].code, 'archive-failed')
     assert.deepEqual(calls.archive, ['session-ok', 'session-busy'], 'one refusal does not stop the batch')
+    assert.deepEqual(calls.archiveArgs, [[], []], 'automatic archiving never asks to stop running work')
     for (const cleanup of cleanups) await cleanup()
   })
 }
@@ -697,10 +702,10 @@ async function testManifestDeclarations() {
   const manifest = JSON.parse(await text('package.json'))
   assert.equal(manifest.name, 'dsh-session-archive')
   assert.match(manifest.version, /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/)
-  assert.equal(manifest.version, '0.3.0-rc.5', 'the package version matches the verified DSH host version')
-  // The rc.1 comparator already admits rc.5; keep the range pinned so a stray
-  // edit cannot silently narrow or widen the supported host lines.
-  assert.deepEqual(manifest.engines, { node: '>=22', dsh: '^0.2.2-rc.1 || ^0.3.0-rc.1' })
+  assert.equal(manifest.version, '0.4.0-alpha.1', 'the package version matches the verified DSH host version')
+  // Neither existing comparator admits 0.4 prereleases; keep the range pinned
+  // so a stray edit cannot silently narrow or widen the supported host lines.
+  assert.deepEqual(manifest.engines, { node: '>=22', dsh: '^0.2.2-rc.1 || ^0.3.0-rc.1 || ^0.4.0-alpha.1' })
   assert.deepEqual(Object.keys(manifest.exports).sort(), ['.', './client', './icon', './locale/*.json'])
   assert.deepEqual(manifest.dsh.bundle, { patch: './cordis.patch.yml' })
   assert.deepEqual(manifest.dsh.client, {

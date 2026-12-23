@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0-alpha.1] - 2026-12-23
+
+### Changed
+
+- Compatibility checked against DeepSeek Harness 0.4.0-alpha.1. The Workspace model now uses saved environments: a Workspace is identified by its id, membership comes from `workspace.sessionIds`, and the Client-side `Workspace.path` is only the default environment's main directory. On hosts whose workspaces advertise `defaultEnvironmentId`, archived and unarchived project grouping now uses that membership only; the legacy directory fallback is retained solely for older host snapshots. Host archive, unarchive, state, and detach calls remain compatible, so plugin-state files and audit logs need no migration.
+- The Client reads its Remote namespace through `ctx.get('remote:sessionArchive')`, with the legacy dotted key as a fallback for older hosts. The namespace is mounted by the plugin itself, so a top-level `remote:sessionArchive` injection would never start; a root `ctx.remote.sessionArchive` property read throws without that injection. The Remote descriptor, payloads, result shapes, and error handling are unchanged. Active-session refusals remain refusals, and automatic archiving never stops running work.
+- Added `^0.4.0-alpha.1` to `engines.dsh` (`^0.2.2-rc.1 || ^0.3.0-rc.1 || ^0.4.0-alpha.1`) while retaining the existing supported host lines. The package version now matches the verified host version, `0.4.0-alpha.1`.
+
 ## [0.3.0-rc.5] - 2026-12-23
 
 ### Changed
@@ -122,6 +130,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Automatic archiving is disabled by default.
 - Permanent deletion refuses unsafe IDs and live or pinned sessions.
 
+[0.4.0-alpha.1]: https://github.com/ailawu0409/dsh-session-archive/releases/tag/v0.4.0-alpha.1
 [0.3.0-rc.5]: https://github.com/ailawu0409/dsh-session-archive/releases/tag/v0.3.0-rc.5
 [0.2.4]: https://github.com/ailawu0409/dsh-session-archive/releases/tag/v0.2.4
 [0.2.3]: https://github.com/ailawu0409/dsh-session-archive/releases/tag/v0.2.3

@@ -168,7 +168,7 @@ assert.ok(icon.children[0].props.d.includes('M1.75 2.75'))
 assert.equal(iconRegistration.component({}).props.width, 16, 'a missing host size falls back to 16')
 assert.equal(iconRegistration.component({ size: 0 }).props.width, 16, 'an invalid host size falls back to 16')
 
-// DeepSeek Harness 0.3.0-rc.5 renders settings.section.icon inline for the
+// DeepSeek Harness 0.4.0-alpha.1 renders settings.section.icon inline for the
 // nav row and hands it { size: 16, active }; the shell owns the chrome, so the
 // registration carries nothing but its slot name and the target section id.
 // (Settings slot contracts are unchanged across the 0.2.2 and 0.3.0 lines.)
@@ -299,7 +299,7 @@ const clientSource = await readFile(new URL('../client.js', import.meta.url), 'u
 // Every --dsw-* token the plugin styles with must be one the host theme actually
 // defines; an unknown name silently falls back to body text instead of failing.
 // This guard is what caught the undefined --dsw-alias-label-error in 0.1.2.
-// The list below is every token client.js uses; dsh-client-ui-theme 0.3.0-rc.5
+// The list below is every token client.js uses; dsh-client-ui-theme 0.4.0-alpha.1
 // defines all of them.
 const CLIENT_TOKENS = [
   '--dsw-alias-bg-layer-1',
@@ -573,6 +573,43 @@ assert.deepEqual(
   [],
   'a snapshot without ids yields no rows',
 )
+
+// Target Hosts describe workspaces through saved environments. Membership is
+// the workspace account only: a shared main directory must not assign an
+// unaccounted archived Session, while an accounted member keeps its project
+// regardless of the directory recorded on the Session.
+const environmentWorkspaceSnapshot = {
+  archivedSessionIds: ['s1', 's2'],
+  items: [
+    {
+      workspaceId: 'w1',
+      title: 'Environment workspace',
+      path: '/shared',
+      defaultEnvironmentId: 'env-w1',
+      sessionIds: ['s1'],
+    },
+  ],
+}
+const environmentSessions = {
+  byId: {
+    s1: { displayTitle: 'Member', updatedAt: 100, cwd: '/somewhere-else' },
+    s2: { displayTitle: 'Unassigned', updatedAt: 200, cwd: '/shared' },
+  },
+}
+const environmentRows = buildRows(environmentWorkspaceSnapshot, environmentSessions, {})
+assert.equal(environmentRows[0].projectId, 'w1', 'workspace membership wins over the Session cwd')
+assert.equal(environmentRows[1].projectId, undefined, 'a matching main directory does not establish membership')
+assert.equal(environmentRows[1].projectTitle, null)
+
+// Older supported hosts have no defaultEnvironmentId. Their archived rows
+// keep the original directory fallback when the Session is not in a
+// workspace account yet.
+const legacyDirectorySnapshot = {
+  archivedSessionIds: ['legacy-only'],
+  items: [{ workspaceId: 'w1', title: 'Legacy workspace', path: '/legacy', sessionIds: [] }],
+}
+const legacyDirectorySessions = { byId: { 'legacy-only': { cwd: '/legacy', updatedAt: 1 } } }
+assert.equal(buildRows(legacyDirectorySnapshot, legacyDirectorySessions, {})[0].projectId, 'w1')
 
 // Permanent delete asks the Host first: a refusal must not hide rows, because the
 // hide-then-restore pair is what made the sidebar flash on every rejected click.
@@ -854,19 +891,26 @@ function reconcileHarness(options = {}) {
   const registrations = []
   const commands = []
   const workspaceCalls = []
+  const remote = {
+    async command(request) {
+      commands.push(request)
+      if (request.action === 'state') return options.state ?? { ok: true, value: { archivedSessionIds: [] } }
+      return { ok: true, value: { settings: {} } }
+    },
+  }
   const harnessCtx = {
     ...ctx,
     locale: fallbackLocale,
+    // A target Cordis context only exposes the mounted namespace through the
+    // injector (or ctx.get); an undeclared root property read throws.
+    remote: {
+      $mount: ctx.remote.$mount,
+      get sessionArchive() {
+        throw new Error('cannot get property "remote:sessionArchive" without inject')
+      },
+    },
     get(name) {
-      if (name === 'remote.sessionArchive') {
-        return {
-          async command(request) {
-            commands.push(request)
-            if (request.action === 'state') return options.state ?? { ok: true, value: { archivedSessionIds: [] } }
-            return { ok: true, value: { settings: {} } }
-          },
-        }
-      }
+      if (name === 'remote:sessionArchive') return remote
       if (name === 'workspaces') {
         return {
           async unarchiveSession(id) {
@@ -920,27 +964,32 @@ assert.deepEqual(emptyReconcile.value.removed, [])
 function settingsHarness(initial = {}) {
   const commands = []
   const registrations = []
+  const remote = {
+    async command(request) {
+      commands.push(request)
+      if (request.action === 'getSettings') {
+        return { ok: true, value: { settings: { autoArchiveEnabled: false, retentionDays: 30, ...initial } } }
+      }
+      if (request.action === 'setSettings') {
+        return {
+          ok: true,
+          value: { settings: { autoArchiveEnabled: false, retentionDays: 30, ...initial, ...request.settings } },
+        }
+      }
+      return { ok: true, value: {} }
+    },
+  }
   const harnessCtx = {
     ...ctx,
     locale: fallbackLocale,
+    remote: {
+      $mount: ctx.remote.$mount,
+      get sessionArchive() {
+        throw new Error('cannot get property "remote:sessionArchive" without inject')
+      },
+    },
     get(name) {
-      if (name === 'remote.sessionArchive') {
-        return {
-          async command(request) {
-            commands.push(request)
-            if (request.action === 'getSettings') {
-              return { ok: true, value: { settings: { autoArchiveEnabled: false, retentionDays: 30, ...initial } } }
-            }
-            if (request.action === 'setSettings') {
-              return {
-                ok: true,
-                value: { settings: { autoArchiveEnabled: false, retentionDays: 30, ...initial, ...request.settings } },
-              }
-            }
-            return { ok: true, value: {} }
-          },
-        }
-      }
+      if (name === 'remote:sessionArchive') return remote
       return undefined
     },
     slots: {
@@ -984,6 +1033,46 @@ assert.equal(
   2,
   'an invalid choice never reaches the Host',
 )
+
+// Cordis associated-service keys used `.` before the 0.4 rename. Older
+// supported hosts only provide `remote.sessionArchive`, while the target
+// context provides only the canonical `remote:sessionArchive`.
+{
+  const legacyCommands = []
+  const legacyRegistrations = []
+  const legacyCtx = {
+    ...ctx,
+    locale: fallbackLocale,
+    get(name) {
+      if (name === 'remote.sessionArchive') {
+        return {
+          async command(request) {
+            legacyCommands.push(request)
+            return { ok: true, value: { settings: { autoArchiveEnabled: false, retentionDays: 30 } } }
+          },
+        }
+      }
+      return undefined
+    },
+    slots: {
+      inject(key, callback) {
+        callback()
+        return () => {}
+      },
+      register(options, component) {
+        legacyRegistrations.push({ options, component })
+        return () => {}
+      },
+    },
+  }
+  plugin.apply(legacyCtx)
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  assert.deepEqual(legacyCommands.map((request) => request.action), ['getSettings'], 'the legacy dotted service key still loads settings')
+  const legacyActions = legacyRegistrations[0].options.inject().actions
+  const legacyOutcome = await legacyActions.setAutoArchiveChoice('never')
+  assert.equal(legacyOutcome.ok, true, 'older hosts with only the dotted associated service key keep working')
+  assert.deepEqual(legacyCommands.map((request) => request.action), ['getSettings', 'setSettings'])
+}
 
 // Older hosts expose no incremental session removal: that is a no-op, not a
 // failure that used to trigger a full Session-list refresh after every delete.
@@ -1078,6 +1167,43 @@ assert.equal(
 )
 assert.equal(actionErrorCode(new Error('plain failure')), undefined)
 assert.equal(actionErrorCode(undefined), undefined)
+
+// ---- target Workspace Controller refusal shape is handled by archive actions ----
+{
+  const refusalRegistrations = []
+  const refusalCtx = {
+    ...ctx,
+    locale: fallbackLocale,
+    get(name) {
+      if (name === 'uiWorkspace') {
+        return {
+          async archiveSession() {
+            const failure = new Error('workspace session archive failed: workspace/session-active: active')
+            failure.name = 'WorkspaceArchiveError'
+            failure.rpcError = { code: 'workspace/session-active', message: 'the session is active' }
+            throw failure
+          },
+        }
+      }
+      return undefined
+    },
+    slots: {
+      inject(key, callback) {
+        callback()
+        return () => {}
+      },
+      register(options, component) {
+        refusalRegistrations.push({ options, component })
+        return () => {}
+      },
+    },
+  }
+  plugin.apply(refusalCtx)
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  const refused = await refusalRegistrations[0].options.inject().actions.archiveOne('s9')
+  assert.equal(refused.ok, false, 'an active-session refusal is reported, not thrown')
+  assert.equal(refused.code, 'workspace/session-active')
+}
 
 // ---- metadata requests only ask for unknown, never-attempted ids ----
 const attempted = new Set(['a'])

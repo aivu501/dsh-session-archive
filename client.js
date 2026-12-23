@@ -574,7 +574,7 @@ window.__ModuleLoader__.load({
 
     /**
      * Archive glyph for the host's `settings.section.icon` slot
-     * (DeepSeek Harness 0.2.2+; checked against 0.3.0-rc.5).
+     * (DeepSeek Harness 0.2.2+; checked against 0.4.0-alpha.1).
      *
      * The registration id must equal the section id; the shell owns the nav
      * button, label, and icon wrapper and hands this component `{ size, active }`.
@@ -877,10 +877,17 @@ window.__ModuleLoader__.load({
         retainedBy !== null &&
         typeof retainedBy === 'object' &&
         Object.values(retainedBy).some((count) => typeof count === 'number' && count > 0)
+      // Environment-model workspaces identify their members only through
+      // `sessionIds`; `path` is merely the default environment's main directory.
+      // Skip the legacy directory fallback when the Host advertises that model.
+      const usesEnvironments = workspaces.some((workspace) => typeof workspace?.defaultEnvironmentId === 'string')
       const owning =
         workspaces.find(
           (workspace) => Array.isArray(workspace.sessionIds) && workspace.sessionIds.map(String).includes(id),
-        ) ?? (typeof session?.cwd === 'string' ? workspaces.find((workspace) => workspace.path === session.cwd) : undefined)
+        ) ??
+        (!usesEnvironments && typeof session?.cwd === 'string'
+          ? workspaces.find((workspace) => workspace.path === session.cwd)
+          : undefined)
       return {
         id,
         title: session?.displayTitle || session?.title || id,
@@ -2009,7 +2016,15 @@ window.__ModuleLoader__.load({
       const t = ctx.locale.bind(NS)
 
       async function callRemote(request) {
-        const remote = ctx.get('remote.sessionArchive')
+        // The namespace is a Cordis associated service that this plugin mounts
+        // itself in $mount(), so it cannot be a top-level injection: Cordis
+        // would wait for the namespace before apply() could mount it. A root
+        // ctx.remote.sessionArchive property read throws without that
+        // injection; ctx.get() is the supported way to read a service without
+        // the inject requirement. Prefer the canonical colon key and keep the
+        // dotted spelling for older hosts from before the key rename.
+        const remote =
+          ctx.get('remote:sessionArchive') ?? ctx.get('remote.sessionArchive')
         if (remote === undefined || typeof remote.command !== 'function') {
           return { ok: false, error: { message: t('settingsUnavailable') } }
         }
@@ -2278,7 +2293,7 @@ window.__ModuleLoader__.load({
         ),
       )
 
-      // DeepSeek Harness 0.2.2+ (checked against 0.3.0-rc.5) exposes an official
+      // DeepSeek Harness 0.2.2+ (checked against 0.4.0-alpha.1) exposes an official
       // Settings navigation icon slot; the registration id must match the
       // section id above. Older hosts never declare the slot, so the callback
       // stays dormant and the shell keeps its default glyph.
