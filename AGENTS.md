@@ -74,10 +74,10 @@ CI runs the check and both test scripts on Ubuntu and Windows with Node.js 22, 2
 
 - Keep the package identity `dsh-session-archive` synchronized across `package.json`, `index.js`, `client.js`, `cordis.patch.yml`, `locale/`, and tests.
 - Do not add third-party runtime dependencies or DSH imports to `index.js`. Do not add `@deepseek-ai/dsh*` peer dependencies: the plugin imports no DSH package.
-- Declare the verified host line in `engines.dsh` and widen it when a verified release falls outside the range; never add a comparator for a prerelease the existing range already admits. That range alone decides whether a profile accepts the plugin. Mind the SemVer prerelease rule when typing it: `^0.3.0-rc.1` admits `0.3.0-rc.1` through `0.3.x` releases (including `0.3.0-rc.2`, `0.3.0-rc.3`, and `0.3.0-rc.4`) but not a later prerelease such as `0.3.1-rc.1`, which needs its own comparator.
+- Declare the verified host line in `engines.dsh` and widen it when a verified release falls outside the range; never add a comparator for a prerelease the existing range already admits. That range alone decides whether a profile accepts the plugin. Mind the SemVer prerelease rule when typing it: `^0.3.0-rc.1` admits `0.3.0-rc.1` through `0.3.x` releases (including `0.3.0-rc.2`, `0.3.0-rc.3`, `0.3.0-rc.4`, and `0.3.0-rc.5`) but not a later prerelease such as `0.3.1-rc.1`, which needs its own comparator.
 - Keep Remote actions, payloads, result shapes, and error codes synchronized between Host, Client, and both test files.
 - Preserve every Host-side safety check for unsafe ids, live sessions, pinned sessions, ambiguous logs, and log identity mismatches. Automatic archiving must remain disabled by default.
-- The plugin targets the DeepSeek Harness 0.3.0-rc.4 Settings extension points while keeping the 0.2.2 contracts its `engines.dsh` range still admits. Do not adopt newer ones (`hoc` slots, `settings.launcher.openSettings`, the `workspace/archive-notice` waterfall, `workspace.picker`, `sidebar.session.action`) without a scoped proposal, tests, and documentation.
+- The plugin targets the DeepSeek Harness 0.3.0-rc.5 Settings extension points while keeping the 0.2.2 contracts its `engines.dsh` range still admits. Do not adopt newer ones (`hoc` slots, `settings.launcher.openSettings`, the `workspace/archive-notice` waterfall, `workspace.picker`, `sidebar.session.action`) without a scoped proposal, tests, and documentation.
 - Keep changes focused; avoid unrelated formatting or refactoring.
 
 ## Data safety
@@ -92,6 +92,7 @@ CI runs the check and both test scripts on Ubuntu and Windows with Node.js 22, 2
 - Do not commit, push, tag, or publish unless the user requests it.
 - Before a release, run `npm run check`, `npm test`, and `npm pack --dry-run`; review the complete package file list.
 - Keep `package.json`, changelog entries, Git tags, and GitHub Releases consistent when a release is requested. Use `v<version>` tags and verify the documented installation command against the released revision.
+- Match the plugin package version to the verified DeepSeek Harness host version, including any prerelease suffix (for example, both are `0.3.0-rc.5`); do not advance an independent plugin version sequence.
 - Verify GitHub Actions and the documented installation flow before publishing a release.
 
 ## Documentation duties

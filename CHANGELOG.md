@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0-rc.5] - 2026-12-23
+
+### Changed
+
+- Compatibility checked against DeepSeek Harness 0.3.0-rc.5. The official rc.4-to-rc.5 notes only make the `pwsh` tool's `description` argument optional and adjust foreground-timeout status display; neither is used by this plugin. The Settings slots, Remote/Typert registration, Workspace registry and client services, Session list/persistence/query, JSONL layout, and design tokens the plugin relies on are unchanged, so no runtime or data migration is required.
+- The existing `engines.dsh` range (`^0.2.2-rc.1 || ^0.3.0-rc.1`) already admits 0.3.0-rc.5, so the supported host range is unchanged. The package version now matches the verified host version, `0.3.0-rc.5`; documentation and source/test notes identify rc.5 as the checked host.
+
 ## [0.2.4] - 2026-12-18
 
 ### Changed
@@ -115,6 +122,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Automatic archiving is disabled by default.
 - Permanent deletion refuses unsafe IDs and live or pinned sessions.
 
+[0.3.0-rc.5]: https://github.com/ailawu0409/dsh-session-archive/releases/tag/v0.3.0-rc.5
 [0.2.4]: https://github.com/ailawu0409/dsh-session-archive/releases/tag/v0.2.4
 [0.2.3]: https://github.com/ailawu0409/dsh-session-archive/releases/tag/v0.2.3
 [0.2.2]: https://github.com/ailawu0409/dsh-session-archive/releases/tag/v0.2.2
