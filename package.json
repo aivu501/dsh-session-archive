@@ -1,6 +1,6 @@
 {
   "name": "dsh-session-archive",
-  "version": "0.4.0-alpha.1",
+  "version": "0.4.0-alpha.2",
   "type": "module",
   "description": "Session archive management in Settings: auto-archive, restore, and permanent delete.",
   "license": "MIT",

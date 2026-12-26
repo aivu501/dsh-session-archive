@@ -22,8 +22,8 @@ A community plugin for DeepSeek Harness that adds an **Archive management** page
 
 ## Compatibility
 
-- DeepSeek Harness desktop 0.4.0-alpha.1 with profile plugin and Settings extension support (checked against 0.4.0-alpha.1). This release moves Workspaces to saved environments: the plugin follows workspace membership on hosts that expose the environment model, while retaining directory-based grouping fallback for the older hosts admitted by its `engines.dsh` range (`^0.2.2-rc.1 || ^0.3.0-rc.1 || ^0.4.0-alpha.1`). On 0.2.2 and newer the plugin shows its own icon in the Settings navigation; older versions keep the default glyph without errors.
-- Node.js 22 or newer for local development and tests. CI runs Node.js 22, 24, and 26, and there are no third-party runtime dependencies. DeepSeek Harness 0.4.0-alpha.1 itself requires Node.js `^24.22.3 || >=26.13.1`.
+- DeepSeek Harness desktop 0.4.0-alpha.2 with profile plugin and Settings extension support (checked against 0.4.0-alpha.2). The contracts this plugin uses are unchanged from 0.4.0-alpha.1, and the declared `engines.dsh` range (`^0.2.2-rc.1 || ^0.3.0-rc.1 || ^0.4.0-alpha.1`) already admits 0.4.0-alpha.2 while keeping the older host lines working. On hosts that expose the environment model, workspace membership follows `sessionIds`; older snapshots keep the directory-based grouping fallback. On 0.2.2 and newer the plugin shows its own icon in the Settings navigation; older versions keep the default glyph without errors.
+- Node.js 22 or newer for local development and tests. CI runs Node.js 22, 24, and 26, and there are no third-party runtime dependencies. DeepSeek Harness 0.4.0-alpha.2 itself requires Node.js `^24.22.3 || >=26.13.1`.
 - The Settings UI is available in English and Chinese; other interface languages fall back to English for this plugin's text.
 - Install only one copy. Older development builds used the package name `@local/session-archive`; remove that build before installing this one.
 
@@ -38,7 +38,7 @@ dsh plugin --profile desktop add github:ailawu0409/dsh-session-archive
 Restart DeepSeek Harness, then open **Settings → Archive management** (归档管理). If you use a profile other than `desktop`, replace `desktop` consistently in these commands. To install a specific release, use its tag, for example:
 
 ```sh
-dsh plugin --profile desktop add github:ailawu0409/dsh-session-archive#v0.4.0-alpha.1
+dsh plugin --profile desktop add github:ailawu0409/dsh-session-archive#v0.4.0-alpha.2
 ```
 
 ### Upgrade
