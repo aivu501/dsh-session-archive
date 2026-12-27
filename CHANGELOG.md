@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0-rc.1] - 2026-12-27
+
+### Changed
+
+- Compatibility checked against DeepSeek Harness 0.4.0-rc.1. After 0.4.0-alpha.2, the only upgrade guide is the 0.4.0-alpha.3 item that moves LLM map declarations to `@deepseek-ai/dsh-llm/types`; this plugin imports no DSH packages and declares no LLM maps, so no migration applies. The rc.1 sources confirm the contracts it uses remain available: Host Session list and summary fields, Session persistence and query reads, Config Editor configuration layers, `dshHomePath`, the JSONL session-directory layout and read-handle header, Workspace registry archive and pin operations, the Client Workspace/UI Workspace/Session services, the `settings.section` and `settings.section.icon` slots, Remote `$mount`, and Typert `src-json` registration. No Remote, slot, persistence, or UI migration is required.
+- The existing `engines.dsh` range (`^0.2.2-rc.1 || ^0.3.0-rc.1 || ^0.4.0-alpha.1`) already admits 0.4.0-rc.1, so the supported host range is unchanged. The package version now matches the verified host version, `0.4.0-rc.1`; documentation, source, test, and AGENTS notes identify rc.1 as the checked host.
+
 ## [0.4.0-alpha.2] - 2026-12-26
 
 ### Changed
@@ -137,6 +144,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Automatic archiving is disabled by default.
 - Permanent deletion refuses unsafe IDs and live or pinned sessions.
 
+[0.4.0-rc.1]: https://github.com/ailawu0409/dsh-session-archive/releases/tag/v0.4.0-rc.1
 [0.4.0-alpha.2]: https://github.com/ailawu0409/dsh-session-archive/releases/tag/v0.4.0-alpha.2
 [0.4.0-alpha.1]: https://github.com/ailawu0409/dsh-session-archive/releases/tag/v0.4.0-alpha.1
 [0.3.0-rc.5]: https://github.com/ailawu0409/dsh-session-archive/releases/tag/v0.3.0-rc.5
