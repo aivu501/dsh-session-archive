@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0-rc.2] - 2026-12-29
+
+### Changed
+
+- Compatibility checked against DeepSeek Harness 0.4.0-rc.2. The official upgrade guide for rc.2 only changes the POSIX permissions requested by the `write` and `apply_patch` tools for new text files, which this plugin does not use. Comparing the published rc.1 and rc.2 packages confirms that the Host and Client contracts this plugin relies on are unchanged: Workspace registry archive, pin, detach and membership operations; Session list, summary, persistence, query and JSONL header reads; Config Editor configuration layers; `dshHomePath`; Typert registration and Remote `$mount`; the workspace, settings, slots, locale, renderer and theme services and the `--dsw-*` tokens; and the `settings.section` and `settings.section.icon` slots. The rc.2 client changes are limited to Windows titlebar layout and sidebar behavior and the version string embedded in Settings General. No runtime or data migration is required.
+- The existing `engines.dsh` range (`^0.2.2-rc.1 || ^0.3.0-rc.1 || ^0.4.0-alpha.1`) already admits 0.4.0-rc.2, so the supported host range is unchanged. The package version now matches the verified host version, `0.4.0-rc.2`; documentation, source, test, and AGENTS notes identify rc.2 as the checked host.
+
 ## [0.4.0-rc.1] - 2026-12-27
 
 ### Changed
@@ -144,6 +151,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Automatic archiving is disabled by default.
 - Permanent deletion refuses unsafe IDs and live or pinned sessions.
 
+[0.4.0-rc.2]: https://github.com/ailawu0409/dsh-session-archive/releases/tag/v0.4.0-rc.2
 [0.4.0-rc.1]: https://github.com/ailawu0409/dsh-session-archive/releases/tag/v0.4.0-rc.1
 [0.4.0-alpha.2]: https://github.com/ailawu0409/dsh-session-archive/releases/tag/v0.4.0-alpha.2
 [0.4.0-alpha.1]: https://github.com/ailawu0409/dsh-session-archive/releases/tag/v0.4.0-alpha.1
