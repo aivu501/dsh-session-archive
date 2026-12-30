@@ -22,8 +22,8 @@ A community plugin for DeepSeek Harness that adds an **Archive management** page
 
 ## Compatibility
 
-- DeepSeek Harness desktop 0.4.0-rc.2 with profile plugin and Settings extension support (checked against 0.4.0-rc.2). The upgrade guides published since 0.4.0-alpha.2 cover only the 0.4.0-alpha.3 LLM map declaration move and the 0.4.0-rc.2 POSIX new-text-file permission change; neither affects this plugin. Comparing the published rc.1 and rc.2 packages confirms the Host and Client contracts it relies on are unchanged, and the declared `engines.dsh` range (`^0.2.2-rc.1 || ^0.3.0-rc.1 || ^0.4.0-alpha.1`) already admits 0.4.0-rc.2 while keeping the older host lines working. On hosts that expose the environment model, workspace membership follows `sessionIds`; older snapshots keep the directory-based grouping fallback. On 0.2.2 and newer the plugin shows its own icon in the Settings navigation; older versions keep the default glyph without errors.
-- Node.js 22 or newer for local development and tests. CI runs Node.js 22, 24, and 26, and there are no third-party runtime dependencies. DeepSeek Harness 0.4.0-rc.2 itself requires Node.js `^24.22.3 || >=26.13.1`.
+- DeepSeek Harness desktop 0.4.1-alpha.1 with profile plugin and Settings extension support (checked against 0.4.1-alpha.1). The 17 upgrade guides published for 0.4.1-alpha.1 cover Cordis lifecycle and dispatch changes, binary Remote results, Agent preset selection, workspaces inside the installation directory, the unified Session inbox state, sidebar text previews, session modes, Computer Use preset rows, account credentials, file creation mode, local shell providers, pi-ai model catalogs, Schedule cleanup, and Auto mode review; none reaches the interfaces this plugin uses. Inspecting the installed 0.4.1-alpha.1 packages confirms the Host and Client contracts it relies on are unchanged, and the declared `engines.dsh` range (`^0.2.2-rc.1 || ^0.3.0-rc.1 || ^0.4.0-alpha.1 || ^0.4.1-alpha.1`) now admits 0.4.1-alpha.1 while keeping the older host lines working. On hosts that expose the environment model, workspace membership follows `sessionIds`; older snapshots keep the directory-based grouping fallback. On 0.2.2 and newer the plugin shows its own icon in the Settings navigation; older versions keep the default glyph without errors.
+- Node.js 22 or newer for local development and tests. CI runs Node.js 22, 24, and 26, and there are no third-party runtime dependencies. DeepSeek Harness 0.4.1-alpha.1 itself requires Node.js `^24.22.3 || >=26.13.1`.
 - The Settings UI is available in English and Chinese; other interface languages fall back to English for this plugin's text.
 - Install only one copy. Older development builds used the package name `@local/session-archive`; remove that build before installing this one.
 
@@ -38,7 +38,7 @@ dsh plugin --profile desktop add github:ailawu0409/dsh-session-archive
 Restart DeepSeek Harness, then open **Settings → Archive management** (归档管理). If you use a profile other than `desktop`, replace `desktop` consistently in these commands. To install a specific release, use its tag, for example:
 
 ```sh
-dsh plugin --profile desktop add github:ailawu0409/dsh-session-archive#v0.4.0-rc.2
+dsh plugin --profile desktop add github:ailawu0409/dsh-session-archive#v0.4.1-alpha.1
 ```
 
 ### Upgrade
@@ -109,7 +109,7 @@ Malformed JSON falls back to defaults, and invalid individual fields are ignored
 
 ### Troubleshooting
 
-- **Settings → Archive management is missing:** confirm the package is installed and enabled in the active profile, that the running DeepSeek Harness version is inside the package's `engines.dsh` range (`^0.2.2-rc.1 || ^0.3.0-rc.1 || ^0.4.0-alpha.1`), then remove any old `@local/session-archive` build and restart DeepSeek Harness. The dedicated navigation icon appears on DeepSeek Harness 0.2.2 and newer; older versions use the default glyph.
+- **Settings → Archive management is missing:** confirm the package is installed and enabled in the active profile, that the running DeepSeek Harness version is inside the package's `engines.dsh` range (`^0.2.2-rc.1 || ^0.3.0-rc.1 || ^0.4.0-alpha.1 || ^0.4.1-alpha.1`), then remove any old `@local/session-archive` build and restart DeepSeek Harness. The dedicated navigation icon appears on DeepSeek Harness 0.2.2 and newer; older versions use the default glyph.
 - **The page says archive management is unavailable:** the plugin could not reach its background service. Refresh the page or restart DeepSeek Harness, and verify that the DeepSeek Harness version and profile plugin are supported.
 - **Automatic archiving does not run:** it is set to **Never** by default; the app must be running; sessions must be older than the retention period and must not be running, live, pinned, blank, parented, migration-required, or already archived. Closed persisted sessions are valid candidates, and each scan handles at most 50 sessions.
 - **A session cannot be deleted:** pinned and in-use sessions are refused. The plugin also refuses when no log root can be found, when more than one log directory matches, or when the stored log header belongs to another session. Set `sessionLogRoot` only when you know the correct DSH JSONL root, and inspect `plugin-state/session-archive-audit.log` for the recorded outcome.

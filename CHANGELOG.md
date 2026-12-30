@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.1-alpha.1] - 2026-12-30
+
+### Changed
+
+- Compatibility checked against DeepSeek Harness 0.4.1-alpha.1. All 17 upgrade guides for this release were reviewed: Cordis bail dispatch, FiberError and fiber liveness/signal changes, binary Remote results in the browser, Agent preset selection, workspace folders inside the installation directory, the unified Session inbox projection, sidebar text previews, session modes, Computer Use preset rows, DeepSeek account credential sources, file creation modes, local shell providers, pi-ai 1.12.0 model catalog changes, Schedule cleanup errors, and Auto mode review behavior. None reaches a surface this plugin uses: it registers effects only during apply, has no bail listeners or fiber signal handling, uses JSON Remote codecs, does not call agentPresets.recompose or implement IWorkspaces, does not use pendingSubmissions or chat flow slots, and writes plugin state with Node.js builtins. Inspecting the installed 0.4.1-alpha.1 packages confirms the Host and Client contracts this plugin relies on remain unchanged: Workspace registry archive, pin, detach, membership, and workspace listing; Session list, summary, persistence, query, and JSONL header reads; Config Editor configuration layers; `dshHomePath`; Typert `src-json` registration and Remote `$mount`; the workspace, settings, slots, locale, renderer, and theme services and the `--dsw-*` tokens; the `settings.section` and `settings.section.icon` slots; and the `sessions.handleSessionRemoved` and `sessions.refresh` Client actions. No runtime or data migration is required.
+- `^0.4.0-alpha.1` does not admit a 0.4.1 prerelease, so `^0.4.1-alpha.1` was added to `engines.dsh` (`^0.2.2-rc.1 || ^0.3.0-rc.1 || ^0.4.0-alpha.1 || ^0.4.1-alpha.1`) while retaining the older host lines. The package version now matches the verified host version, `0.4.1-alpha.1`; documentation, source, test, and AGENTS notes identify alpha.1 as the checked host.
+
 ## [0.4.0-rc.2] - 2026-12-29
 
 ### Changed
@@ -151,6 +158,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Automatic archiving is disabled by default.
 - Permanent deletion refuses unsafe IDs and live or pinned sessions.
 
+[0.4.1-alpha.1]: https://github.com/ailawu0409/dsh-session-archive/releases/tag/v0.4.1-alpha.1
 [0.4.0-rc.2]: https://github.com/ailawu0409/dsh-session-archive/releases/tag/v0.4.0-rc.2
 [0.4.0-rc.1]: https://github.com/ailawu0409/dsh-session-archive/releases/tag/v0.4.0-rc.1
 [0.4.0-alpha.2]: https://github.com/ailawu0409/dsh-session-archive/releases/tag/v0.4.0-alpha.2
