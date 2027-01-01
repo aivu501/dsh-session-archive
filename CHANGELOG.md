@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.1-alpha.2] - 2027-01-01
+
+### Changed
+
+- Compatibility checked against DeepSeek Harness 0.4.1-alpha.2. The upgrade guide published in the installed 0.4.1-alpha.2 package (`v0.4.1-alpha.2/cordis-fiber-inject`) makes `fiber.inject` a read-only accessor and requires plugins that replace dependencies at runtime to use `fiber.setInject()`; this plugin declares its Host and Client dependencies statically and never writes `fiber.inject`, so no migration applies. Inspecting the installed 0.4.1-alpha.2 packages confirms the Host and Client contracts it relies on are unchanged: Workspace registry archive, pin, detach, membership, workspace listing, and the `archivedSessionIds`/`pinnedSessionIds` getters; Session list, summary, persistence, query, and JSONL header reads; Config Editor configuration layers; `dshHomePath`; Typert `src-json` registration, Remote `$mount`, the `remote:sessionArchive` namespace service, and the `typertRemote` binding; the `settings.section` and `settings.section.icon` slots; the workspace, settings, slots, locale, renderer, and theme services and all `--dsw-*` tokens the plugin uses; and the `sessions.handleSessionRemoved` and `sessions.refresh` Client actions. No runtime or data migration is required.
+- The existing `engines.dsh` range (`^0.2.2-rc.1 || ^0.3.0-rc.1 || ^0.4.0-alpha.1 || ^0.4.1-alpha.1`) already admits 0.4.1-alpha.2, so the supported host range is unchanged. The package version now matches the verified host version, `0.4.1-alpha.2`; documentation, source, test, and AGENTS notes identify alpha.2 as the checked host.
+
 ## [0.4.1-alpha.1] - 2026-12-30
 
 ### Changed
@@ -158,6 +165,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Automatic archiving is disabled by default.
 - Permanent deletion refuses unsafe IDs and live or pinned sessions.
 
+[0.4.1-alpha.2]: https://github.com/ailawu0409/dsh-session-archive/releases/tag/v0.4.1-alpha.2
 [0.4.1-alpha.1]: https://github.com/ailawu0409/dsh-session-archive/releases/tag/v0.4.1-alpha.1
 [0.4.0-rc.2]: https://github.com/ailawu0409/dsh-session-archive/releases/tag/v0.4.0-rc.2
 [0.4.0-rc.1]: https://github.com/ailawu0409/dsh-session-archive/releases/tag/v0.4.0-rc.1

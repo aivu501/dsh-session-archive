@@ -22,8 +22,8 @@
 
 ## 环境要求
 
-- DeepSeek Harness 桌面版 0.4.1-alpha.1，支持 Profile 插件与设置扩展接口（已对照 0.4.1-alpha.1 核对）。0.4.1-alpha.1 发布的 17 项升级指南涉及 Cordis 生命周期与分发、浏览器二进制 Remote 结果、Agent 预设切换、安装目录内的工作区、统一的 Session inbox 状态、侧栏文本预览、会话模式、电脑操作预设项、账号凭据、文件创建模式、本地 Shell 提供方、pi-ai 模型目录、Schedule 清理和 Auto 模式审查，均不涉及本插件使用的接口。核对已安装的 0.4.1-alpha.1 包可确认，插件依赖的宿主与客户端契约没有变化，声明的 `engines.dsh` 范围（`^0.2.2-rc.1 || ^0.3.0-rc.1 || ^0.4.0-alpha.1 || ^0.4.1-alpha.1`）现已包含 0.4.1-alpha.1，同时保留旧宿主线。在提供环境模型的宿主上，工作区成员关系按 `sessionIds` 计算；旧快照保留基于目录的分组回退。0.2.2 及以上版本会在设置导航中显示插件自己的图标；更早的版本保留默认图标且不会报错。
-- 本地开发和测试需要 Node.js 22 或更高版本。CI 在 Node.js 22、24 和 26 上运行，项目没有第三方运行时依赖。DeepSeek Harness 0.4.1-alpha.1 本身要求 Node.js `^24.22.3 || >=26.13.1`。
+- DeepSeek Harness 桌面版 0.4.1-alpha.2，支持 Profile 插件与设置扩展接口（已对照 0.4.1-alpha.2 核对）。已安装的 0.4.1-alpha.2 包附带的升级指南（`v0.4.1-alpha.2/cordis-fiber-inject`）使 `fiber.inject` 成为只读访问器，要求运行时替换依赖的插件改用 `fiber.setInject()`；本插件使用静态依赖声明，不写入 `fiber.inject`，因此不受影响。核对已安装的 0.4.1-alpha.2 包可确认，插件依赖的宿主与客户端契约没有变化，声明的 `engines.dsh` 范围（`^0.2.2-rc.1 || ^0.3.0-rc.1 || ^0.4.0-alpha.1 || ^0.4.1-alpha.1`）现已包含 0.4.1-alpha.2，同时保留旧宿主线。在提供环境模型的宿主上，工作区成员关系按 `sessionIds` 计算；旧快照保留基于目录的分组回退。0.2.2 及以上版本会在设置导航中显示插件自己的图标；更早的版本保留默认图标且不会报错。
+- 本地开发和测试需要 Node.js 22 或更高版本。CI 在 Node.js 22、24 和 26 上运行，项目没有第三方运行时依赖。DeepSeek Harness 0.4.1-alpha.2 本身要求 Node.js `^24.22.3 || >=26.13.1`。
 - 设置界面提供中英文文案；其他界面语言对本插件回退到英文。
 - 只安装一份插件。旧开发版的包名为 `@local/session-archive`，安装前请先移除。
 
@@ -38,7 +38,7 @@ dsh plugin --profile desktop add github:ailawu0409/dsh-session-archive
 重启 DeepSeek Harness，然后打开 **设置 → 归档管理**。如果你使用 `desktop` 以外的 Profile，请将命令中的 `desktop` 统一替换为对应名称。如需安装指定版本，可使用对应标签，例如：
 
 ```sh
-dsh plugin --profile desktop add github:ailawu0409/dsh-session-archive#v0.4.1-alpha.1
+dsh plugin --profile desktop add github:ailawu0409/dsh-session-archive#v0.4.1-alpha.2
 ```
 
 ### 升级
