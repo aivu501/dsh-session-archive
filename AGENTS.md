@@ -20,9 +20,9 @@ The package is dependency-free ESM (`"type": "module"`, Node.js >= 22) with no b
 | `locale/en.json`, `locale/zh.json` | Package metadata translations for the marketplace/plugin list. |
 | `test/host.test.mjs` | Host tests: fake services, disposable temporary profiles, standalone `node:assert` script. |
 | `test/client.test.mjs` | Client tests: mocked module loader, React stub, descriptor/slot/dictionary/token checks, pure helper assertions. |
-| `README.md`, `README.zh-CN.md` | User documentation in both supported languages, kept in sync. |
-| `CHANGELOG.md` | Release history. |
-| `CONTRIBUTING.md`, `SECURITY.md`, `LICENSE` | Project policy. |
+| `README.md`, `README.en.md` | User documentation: Chinese primary version and English mirror, kept in sync. |
+| `CHANGELOG.md`, `CHANGELOG.en.md` | Release history: Chinese-first latest entry with historical entries retained as published; full English mirror. |
+| `CONTRIBUTING.md`, `CONTRIBUTING.en.md`, `SECURITY.md`, `SECURITY.en.md`, `LICENSE` | Project policy: Chinese primary docs with English mirrors; the MIT license stays in English. |
 | `.github/workflows/ci.yml` | Test matrix and package-content check. |
 
 ## Commands
@@ -91,18 +91,19 @@ CI runs the check and both test scripts on Ubuntu and Windows with Node.js 22, 2
 
 ## Commits and releases
 
-- Do not commit, push, tag, or publish unless the user requests it.
+- Do not commit, push, tag, publish, or edit GitHub metadata/Releases unless the user requests it.
 - Before a release, run `npm run check`, `npm test`, and `npm pack --dry-run`; review the complete package file list.
 - Keep `package.json`, changelog entries, Git tags, and GitHub Releases consistent when a release is requested. Use `v<version>` tags and verify the documented installation command against the released revision.
 - Match the plugin package version to the verified DeepSeek Harness host version, including any prerelease suffix (for example, both are `0.4.1-alpha.2`); do not advance an independent plugin version sequence.
 - Verify GitHub Actions and the documented installation flow before publishing a release.
+- GitHub-facing presentation is Chinese-first: the repository About description and the latest Release are Chinese-first, while historical Releases may remain in English. For new or reworked Releases, write the title and body Chinese-first: put the Chinese text first and retain the English text in a collapsed `<details><summary>English</summary>` block, linking the Chinese section to `CHANGELOG.md` and the English section to `CHANGELOG.en.md`. When editing existing Releases, preserve tags, versions, dates, draft/prerelease state, and other metadata.
 
 ## Documentation duties
 
 Each file has one job. Keep it that way:
 
-- `README.md` is the English user contract: what the plugin does, installation, usage, safety, local data, troubleshooting, and development.
-- `README.zh-CN.md` mirrors `README.md` section for section with the same commands, versions, links, and tables.
+- `README.md` is the Chinese user contract: what the plugin does, installation, usage, safety, local data, troubleshooting, and development.
+- `README.en.md` mirrors `README.md` section for section with the same commands, versions, links, and tables.
 - This `AGENTS.md` is working guidance for coding agents. Do not restate behavior contracts, API tables, or release history here; update it only when the workflow, architecture, or test mechanics change.
-- `CHANGELOG.md` records release-relevant changes; `CONTRIBUTING.md` and `SECURITY.md` hold contribution and security policy.
+- `CHANGELOG.md` records release history with the latest release entry Chinese-first and historical entries retained as published; `CHANGELOG.en.md` mirrors the full English changelog. `CONTRIBUTING.md`/`CONTRIBUTING.en.md` and `SECURITY.md`/`SECURITY.en.md` hold contribution and security policy (Chinese primary, English mirrors).
 - Keep this file in English.

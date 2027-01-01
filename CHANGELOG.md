@@ -1,15 +1,19 @@
-# Changelog
+# 更新日志
 
-All notable changes to this project will be documented in this file.
+[English](CHANGELOG.en.md)
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+本项目的所有重要变更都会记录在此文件中。
+
+本格式基于 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)，本项目遵循 [Semantic Versioning](https://semver.org/spec/v2.0.0.html)。
+
+> 最新条目采用中文；更早的历史条目保留原始英文。
 
 ## [0.4.1-alpha.2] - 2027-01-01
 
-### Changed
+### 变更
 
-- Compatibility checked against DeepSeek Harness 0.4.1-alpha.2. The upgrade guide published in the installed 0.4.1-alpha.2 package (`v0.4.1-alpha.2/cordis-fiber-inject`) makes `fiber.inject` a read-only accessor and requires plugins that replace dependencies at runtime to use `fiber.setInject()`; this plugin declares its Host and Client dependencies statically and never writes `fiber.inject`, so no migration applies. Inspecting the installed 0.4.1-alpha.2 packages confirms the Host and Client contracts it relies on are unchanged: Workspace registry archive, pin, detach, membership, workspace listing, and the `archivedSessionIds`/`pinnedSessionIds` getters; Session list, summary, persistence, query, and JSONL header reads; Config Editor configuration layers; `dshHomePath`; Typert `src-json` registration, Remote `$mount`, the `remote:sessionArchive` namespace service, and the `typertRemote` binding; the `settings.section` and `settings.section.icon` slots; the workspace, settings, slots, locale, renderer, and theme services and all `--dsw-*` tokens the plugin uses; and the `sessions.handleSessionRemoved` and `sessions.refresh` Client actions. No runtime or data migration is required.
-- The existing `engines.dsh` range (`^0.2.2-rc.1 || ^0.3.0-rc.1 || ^0.4.0-alpha.1 || ^0.4.1-alpha.1`) already admits 0.4.1-alpha.2, so the supported host range is unchanged. The package version now matches the verified host version, `0.4.1-alpha.2`; documentation, source, test, and AGENTS notes identify alpha.2 as the checked host.
+- 已对照 DeepSeek Harness 0.4.1-alpha.2 核对兼容性。已安装的 0.4.1-alpha.2 包中发布的升级指南（`v0.4.1-alpha.2/cordis-fiber-inject`）使 `fiber.inject` 成为只读访问器，并要求在运行时替换依赖的插件使用 `fiber.setInject()`；本插件以静态方式声明宿主与客户端依赖，且从不写入 `fiber.inject`，因此无需迁移。检查已安装的 0.4.1-alpha.2 包可确认，本插件依赖的宿主与客户端契约没有变化：工作区注册表的归档、置顶、解绑、成员关系、工作区列表，以及 `archivedSessionIds`/`pinnedSessionIds` getter；会话列表、摘要、持久化、查询与 JSONL 头部读取；Config Editor 配置层；`dshHomePath`；Typert `src-json` 注册、Remote `$mount`、`remote:sessionArchive` 命名空间服务，以及 `typertRemote` 绑定；`settings.section` 和 `settings.section.icon` 槽位；工作区、设置、槽位、locale、渲染器与主题服务，以及本插件使用的全部 `--dsw-*` token；以及客户端的 `sessions.handleSessionRemoved` 和 `sessions.refresh` 操作。无需进行运行时或数据迁移。
+- 现有 `engines.dsh` 范围（`^0.2.2-rc.1 || ^0.3.0-rc.1 || ^0.4.0-alpha.1 || ^0.4.1-alpha.1`）已包含 0.4.1-alpha.2，因此支持的宿主范围不变。包版本现已与已核对宿主版本 `0.4.1-alpha.2` 一致；文档、源码、测试与 AGENTS 说明将 alpha.2 标识为已核对宿主。
 
 ## [0.4.1-alpha.1] - 2026-12-30
 

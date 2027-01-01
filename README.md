@@ -1,132 +1,132 @@
 # dsh-session-archive
 
-[中文文档](README.zh-CN.md) · [Releases](https://github.com/ailawu0409/dsh-session-archive/releases) · [Report an issue](https://github.com/ailawu0409/dsh-session-archive/issues)
+[English](README.en.md) · [版本发布](https://github.com/ailawu0409/dsh-session-archive/releases) · [反馈问题](https://github.com/ailawu0409/dsh-session-archive/issues)
 
-[![CI](https://github.com/ailawu0409/dsh-session-archive/actions/workflows/ci.yml/badge.svg)](https://github.com/ailawu0409/dsh-session-archive/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/ailawu0409/dsh-session-archive/actions/workflows/ci.yml/badge.svg)](https://github.com/ailawu0409/dsh-session-archive/actions/workflows/ci.yml) [![许可证：MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-A community plugin for DeepSeek Harness that adds an **Archive management** page to Settings. It supports manual and automatic archiving, restore, search, project grouping, and guarded permanent deletion.
+一个社区维护的 DeepSeek Harness 插件，在设置中提供 **归档管理** 页面，支持手动与自动归档、恢复、搜索、项目分组以及带保护的永久删除。
 
-> **Unofficial plugin:** This project is not published or endorsed by DeepSeek. DeepSeek Harness extension APIs may change between releases.
+> **非官方插件：** 本项目并非由 DeepSeek 发布或背书。DeepSeek Harness 的扩展接口可能随版本变化。
 
-> **Warning:** Permanent deletion removes session log data and cannot be undone by the plugin. Back up important sessions before deleting them.
+> **警告：** 永久删除会移除会话日志数据，插件无法撤销此操作。删除重要会话前请先备份。
 
-## Features
+## 功能
 
-- Open **Settings → Archive management** (归档管理) and switch between **Archived sessions** and **Unarchived sessions** on one page.
-- Archive or restore single sessions, whole project groups, or every eligible session in the current view.
-- Automatically archive inactive sessions after a retention period, or choose **Never** to keep automatic archiving off. Automatic archiving is **off by default** and never deletes session data.
-- Skip running, live, pinned, blank, subagent or otherwise parented, migration-required, and already archived sessions during automatic scans. Closed persisted sessions remain normal candidates.
-- Search by session title, id, or project name; filter by project; sort by last update or creation time; collapse or expand project groups.
-- Permanently delete sessions through a confirmation dialog, with session-id and session-log checks before anything is removed.
-- Keep settings and a deletion audit record in the DSH profile. There is no telemetry and no network request.
+- 在 **设置 → 归档管理** 中打开插件页面，并在 **已归档的会话** 与 **未归档的会话** 之间切换。
+- 归档或恢复单个会话、整个项目分组，或当前视图中的全部可归档会话。
+- 按保留时长自动归档不活跃会话，或选择**从不**保持自动归档关闭。自动归档**默认关闭**，且只执行归档，不会删除会话数据。
+- 自动扫描会跳过运行中、使用中、置顶、空白、子代理或其他有父会话、需要迁移及已归档的会话；仅处于关闭状态的持久化会话仍是正常候选。
+- 支持按会话标题、id 或项目名称搜索，按项目筛选，按更新时间或创建时间排序，并折叠或展开项目分组。
+- 通过确认对话框永久删除会话，移除前会校验会话 id 与会话日志。
+- 在 DSH Profile 中保存设置和删除审计记录。插件不包含遥测，也不会发起网络请求。
 
-## Compatibility
+## 环境要求
 
-- DeepSeek Harness desktop 0.4.1-alpha.2 with profile plugin and Settings extension support (checked against 0.4.1-alpha.2). The upgrade guide published in the installed 0.4.1-alpha.2 package (`v0.4.1-alpha.2/cordis-fiber-inject`) makes `fiber.inject` a read-only accessor and requires plugins that replace dependencies at runtime to use `fiber.setInject()`; this plugin declares its Host and Client dependencies statically and never writes `fiber.inject`, so the change does not reach it. Inspecting the installed 0.4.1-alpha.2 packages confirms the Host and Client contracts it relies on are unchanged, and the declared `engines.dsh` range (`^0.2.2-rc.1 || ^0.3.0-rc.1 || ^0.4.0-alpha.1 || ^0.4.1-alpha.1`) already admits 0.4.1-alpha.2 while keeping the older host lines working. On hosts that expose the environment model, workspace membership follows `sessionIds`; older snapshots keep the directory-based grouping fallback. On 0.2.2 and newer the plugin shows its own icon in the Settings navigation; older versions keep the default glyph without errors.
-- Node.js 22 or newer for local development and tests. CI runs Node.js 22, 24, and 26, and there are no third-party runtime dependencies. DeepSeek Harness 0.4.1-alpha.2 itself requires Node.js `^24.22.3 || >=26.13.1`.
-- The Settings UI is available in English and Chinese; other interface languages fall back to English for this plugin's text.
-- Install only one copy. Older development builds used the package name `@local/session-archive`; remove that build before installing this one.
+- DeepSeek Harness 桌面版 0.4.1-alpha.2，支持 Profile 插件与设置扩展接口（已对照 0.4.1-alpha.2 核对）。已安装的 0.4.1-alpha.2 包附带的升级指南（`v0.4.1-alpha.2/cordis-fiber-inject`）使 `fiber.inject` 成为只读访问器，要求运行时替换依赖的插件改用 `fiber.setInject()`；本插件使用静态依赖声明，不写入 `fiber.inject`，因此不受影响。核对已安装的 0.4.1-alpha.2 包可确认，插件依赖的宿主与客户端契约没有变化，声明的 `engines.dsh` 范围（`^0.2.2-rc.1 || ^0.3.0-rc.1 || ^0.4.0-alpha.1 || ^0.4.1-alpha.1`）现已包含 0.4.1-alpha.2，同时保留旧宿主线。在提供环境模型的宿主上，工作区成员关系按 `sessionIds` 计算；旧快照保留基于目录的分组回退。0.2.2 及以上版本会在设置导航中显示插件自己的图标；更早的版本保留默认图标且不会报错。
+- 本地开发和测试需要 Node.js 22 或更高版本。CI 在 Node.js 22、24 和 26 上运行，项目没有第三方运行时依赖。DeepSeek Harness 0.4.1-alpha.2 本身要求 Node.js `^24.22.3 || >=26.13.1`。
+- 设置界面提供中英文文案；其他界面语言对本插件回退到英文。
+- 只安装一份插件。旧开发版的包名为 `@local/session-archive`，安装前请先移除。
 
-## Installation
+## 安装
 
-Open DeepSeek Harness Desktop once so its desktop profile exists, then fully quit the application before running any `dsh plugin --profile desktop ...` command. The command manages the profile and must not run while the app is using it.
+先打开一次 DeepSeek Harness 桌面版，让其 `desktop` Profile 完成初始化，然后完全退出应用，再执行任何 `dsh plugin --profile desktop ...` 命令。该命令会管理 Profile，不能在应用仍使用 Profile 时运行。
 
 ```sh
 dsh plugin --profile desktop add github:ailawu0409/dsh-session-archive
 ```
 
-Restart DeepSeek Harness, then open **Settings → Archive management** (归档管理). If you use a profile other than `desktop`, replace `desktop` consistently in these commands. To install a specific release, use its tag, for example:
+重启 DeepSeek Harness，然后打开 **设置 → 归档管理**。如果你使用 `desktop` 以外的 Profile，请将命令中的 `desktop` 统一替换为对应名称。如需安装指定版本，可使用对应标签，例如：
 
 ```sh
 dsh plugin --profile desktop add github:ailawu0409/dsh-session-archive#v0.4.1-alpha.2
 ```
 
-### Upgrade
+### 升级
 
-Back up important session data, fully quit DeepSeek Harness, run the installation command again to fetch the desired revision, and restart the application. Check the [release notes](https://github.com/ailawu0409/dsh-session-archive/releases) before upgrading. If an old development build named `@local/session-archive` is still installed, remove it first:
+先备份重要会话，完全退出 DeepSeek Harness，再次执行安装命令以获取目标版本，然后重启应用。升级前请查看[发布说明](https://github.com/ailawu0409/dsh-session-archive/releases)。如果仍安装着名为 `@local/session-archive` 的旧开发版，请先移除：
 
 ```sh
 dsh plugin --profile desktop remove @local/session-archive
 dsh plugin --profile desktop add github:ailawu0409/dsh-session-archive
 ```
 
-Do not run the old and new packages together. Existing plugin state is not intentionally cleared by an upgrade.
+不要让新旧包同时运行。升级不会主动清空已有的插件状态。
 
-### Uninstall
+### 卸载
 
-Turn off automatic archiving, fully quit DeepSeek Harness, then remove the package and restart:
+先关闭自动归档，完全退出 DeepSeek Harness，再移除插件并重启：
 
 ```sh
 dsh plugin --profile desktop remove dsh-session-archive
 ```
 
-Removing the package does not request permanent session deletion. Local settings and audit files may remain in the profile; back them up before removing them manually.
+卸载插件不会发起永久删除。设置和审计文件可能仍保留在 Profile 中；手动删除前请先备份。
 
-## Usage
+## 使用
 
-### Automatic archiving
+### 自动归档
 
-Automatic archiving is **off by default**. In Settings, the auto-archive control offers **Never**, 3, 7, 14, and 30 day choices, plus any custom value already stored. Choosing **Never** turns automatic archiving off; choosing a day count enables it with that retention period.
+自动归档**默认关闭**。设置中的自动归档选项提供**从不**、3、7、14 和 30 天，并会保留已存储的自定义值。选择**从不**会关闭自动归档；选择某个天数会按该保留时长启用。
 
-The plugin scans only while DeepSeek Harness is running. After automatic archiving is enabled (or at startup when it is already enabled), the first scan runs within about one minute and later scans run every 60 minutes by default. Each scan archives at most 50 sessions.
+插件只在 DeepSeek Harness 运行期间扫描。启用自动归档后（或启动时已启用），首次扫描约在一分钟内执行，之后默认每 60 分钟扫描一次。每次扫描最多归档 50 个会话。
 
-A session must have a safe id and an update time older than the retention cutoff to become a candidate. Running, live, pinned, blank, subagent or otherwise parented, migration-required, and already archived sessions are excluded; a persisted session that is merely closed (not open in the app) remains a normal candidate. Scans only archive sessions; they never delete session logs. The scan interval is an advanced setting and is not exposed in Settings; see [Advanced settings](#advanced-settings).
+会话必须具有安全的 id，且最后更新时间早于保留截止时间，才会成为候选。运行中、使用中、置顶、空白、子代理或其他有父会话、需要迁移及已归档的会话会被排除；仅处于关闭状态（未在应用中打开）的持久化会话仍是正常候选。扫描只归档会话，不会删除会话日志。扫描间隔属于高级设置，未在界面中开放；参见[高级设置](#高级设置)。
 
-### Browsing, archiving, and restoring
+### 浏览、归档与恢复
 
-Use the **Session scope** selector to switch between **Archived sessions** and **Unarchived sessions**. The archived view lists the sessions that DSH currently holds as archived; the unarchived view lists normal sessions that are not archived, excluding subagent sessions and blank sessions except the live main session. Search matches the session title, id, and project name using a literal, case-insensitive substring; choose a project to filter, sort by last update or creation time, and expand or collapse project groups. The unassigned group is listed last.
+通过 **会话范围** 选择器在 **已归档的会话** 与 **未归档的会话** 之间切换。已归档视图展示当前已归档的会话；未归档视图展示未归档的普通会话，排除子代理会话，以及除当前主会话以外的空白会话。搜索采用大小写不敏感的字面包含匹配，匹配会话标题、id 和项目名称；可以按项目筛选、按更新时间或创建时间排序，并展开或折叠项目分组。未关联项目的分组排在最后。
 
-| Entry point | Archived sessions | Unarchived sessions |
+| 操作入口 | 已归档的会话 | 未归档的会话 |
 | --- | --- | --- |
-| Session row | **Unarchive** and **Delete** | **Archive** (disabled for running rows) and **Delete** |
-| Project-group menu | **Unarchive all** and **Delete all** | **Archive all** (running rows are skipped) and **Delete all** |
-| Page button | **Delete all** | **Archive all** |
+| 单个会话 | **取消归档** 和 **删除** | **归档**（运行中的会话不可用）和 **删除** |
+| 项目分组菜单 | **全部取消归档** 和 **全部删除** | **全部归档**（跳过运行中的会话）和 **全部删除** |
+| 页面按钮 | **全部删除** | **全部归档** |
 
-The page-level **Delete all** and **Archive all** buttons apply to the whole view, not only to rows matching the current search or project filter. A group menu applies to that group's currently visible rows. Delete is unavailable for pinned and in-use sessions; the page-level **Delete all** button targets the deletable rows in the view and omits those blocked rows. Archive skips running rows and reports them in the summary. There is no page-level unarchive-all action; unarchive all is available from each project group's menu.
+页面级 **全部删除** 和 **全部归档** 作用于整个视图，而不只是当前搜索或项目筛选匹配的行。分组菜单只作用于该分组当前可见的行。置顶和使用中的会话不能删除；页面级 **全部删除** 只作用于视图中可删除的行，并排除被阻止的行。归档会跳过运行中的会话，并在结果摘要中说明。界面没有页面级的全部取消归档操作；全部取消归档位于每个项目分组的菜单中。
 
-The **Delete** action in either view is permanent deletion. Use **Unarchive** when you only want to return a session to the normal sidebar.
+两个视图中的 **删除** 都是永久删除。如果只想让会话回到普通侧边栏，请使用 **取消归档**。
 
-### Permanent deletion
+### 永久删除
 
-Permanent deletion can be started from the row-level or group-level **Delete** action in either view, or from the page-level **Delete all** button in the **Archived sessions** view. It requires confirmation and **there is no trash or undo operation. Export or back up anything you may need later.**
+永久删除可以从任一视图中的行级或分组级 **删除** 操作开始，也可以从 **已归档的会话** 视图的页面级 **全部删除** 按钮开始。执行前需要确认，**这里没有回收站或撤销功能。请提前导出或备份以后仍需要的内容。**
 
-Before removing anything, the plugin checks that the session id is a safe directory name, that the session is not running or pinned, and, when a log directory exists, that exactly one matches the id and that its stored log header names the same session. It then removes the log directory, clears the archive flag, and detaches the session from its workspaces. A session without a log directory is still cleaned up and reported as already gone, and a log removal that is followed by a failure to clear the archive flag or detach a workspace is reported as a partial failure and recorded in the audit log.
+在移除任何内容之前，插件会校验会话 id 是否为安全的目录名、会话是否正在运行或已置顶，以及（存在日志目录时）是否只有一个目录匹配该 id、其日志头是否记录同一个会话。随后移除日志目录、清除归档标记，并从所属项目中解绑该会话。没有日志目录的会话仍会被清理并记为“已不存在”；日志已移除但清除归档标记或解绑项目失败时，会报告部分失败并写入审计日志。
 
-After a successful deletion the session disappears from both session lists immediately and stays gone when Settings is closed and reopened. Refused sessions stay in the list and show the reason (pinned, in use, unreadable log, identity mismatch, and so on). Deleting a session removes its session log directory; it does not delete files in the session's working directory.
+删除成功后，会话会立即从两个列表中消失，关闭并重新打开设置后也不会重新出现。被拒绝的会话仍留在列表中，并显示原因（置顶、使用中、日志无法读取、身份不一致等）。删除会话会移除其会话日志目录，但不会删除会话工作目录中的文件。
 
-### Advanced settings
+### 高级设置
 
-The Settings page intentionally exposes only the auto-archive choice (**Never** or a retention period). Choosing **Never** stores `autoArchiveEnabled: false` and keeps the last retention value; choosing a period stores `autoArchiveEnabled: true` and that `retentionDays`. The other durable settings can be changed by fully quitting DeepSeek Harness, editing `<profile>/plugin-state/session-archive.json`, and restarting the application. The plugin reads this file at startup; edits made while the app is running may be overwritten when Settings saves.
+设置界面只开放自动归档选项（**从不**或保留时长）。选择**从不**会保存 `autoArchiveEnabled: false` 并保留上次的保留时长；选择某个时长会保存 `autoArchiveEnabled: true` 和该 `retentionDays`。修改其他持久化设置时，请完全退出 DeepSeek Harness，编辑 `<profile>/plugin-state/session-archive.json`，然后重新启动应用。插件在启动时读取该文件；应用运行期间所做的修改可能在设置保存时被覆盖。
 
-| Field | Default | Accepted value |
+| 字段 | 默认值 | 可用值 |
 | --- | --- | --- |
-| `autoArchiveEnabled` | `false` | Boolean. |
-| `retentionDays` | `30` | Integer from 1 to 3650 days. |
-| `scanIntervalMinutes` | `60` | Integer from 1 to 1440 minutes. Values below 5 are scheduled as 5 minutes. |
-| `sessionLogRoot` | `null` | Path string to an existing JSONL session-log root, or `null` to use DSH's configured and default locations. Used only to locate logs during permanent deletion. |
+| `autoArchiveEnabled` | `false` | 布尔值。 |
+| `retentionDays` | `30` | 1–3650 天的整数。 |
+| `scanIntervalMinutes` | `60` | 1–1440 分钟的整数。小于 5 的值按 5 分钟调度。 |
+| `sessionLogRoot` | `null` | 指向现有 JSONL 会话日志根目录的路径字符串，或 `null`（使用 DSH 配置的位置和默认位置）。仅用于永久删除时定位日志。 |
 
-Malformed JSON falls back to defaults, and invalid individual fields are ignored when the file is loaded.
+文件中的 JSON 损坏时会回退到默认值，单个无效字段在加载时会被忽略。
 
-### Troubleshooting
+### 故障排查
 
-- **Settings → Archive management is missing:** confirm the package is installed and enabled in the active profile, that the running DeepSeek Harness version is inside the package's `engines.dsh` range (`^0.2.2-rc.1 || ^0.3.0-rc.1 || ^0.4.0-alpha.1 || ^0.4.1-alpha.1`), then remove any old `@local/session-archive` build and restart DeepSeek Harness. The dedicated navigation icon appears on DeepSeek Harness 0.2.2 and newer; older versions use the default glyph.
-- **The page says archive management is unavailable:** the plugin could not reach its background service. Refresh the page or restart DeepSeek Harness, and verify that the DeepSeek Harness version and profile plugin are supported.
-- **Automatic archiving does not run:** it is set to **Never** by default; the app must be running; sessions must be older than the retention period and must not be running, live, pinned, blank, parented, migration-required, or already archived. Closed persisted sessions are valid candidates, and each scan handles at most 50 sessions.
-- **A session cannot be deleted:** pinned and in-use sessions are refused. The plugin also refuses when no log root can be found, when more than one log directory matches, or when the stored log header belongs to another session. Set `sessionLogRoot` only when you know the correct DSH JSONL root, and inspect `plugin-state/session-archive-audit.log` for the recorded outcome.
-- **A deleted session still appears in the sidebar:** close and reopen Settings, or refresh the session list. If it persists, restart DeepSeek Harness and check the audit log.
+- **设置中没有“归档管理”：** 确认插件已安装并在当前 Profile 中启用，运行中的 DeepSeek Harness 版本在包的 `engines.dsh` 范围内（`^0.2.2-rc.1 || ^0.3.0-rc.1 || ^0.4.0-alpha.1 || ^0.4.1-alpha.1`），然后移除旧的 `@local/session-archive` 构建并重启 DeepSeek Harness。专用导航图标从 DeepSeek Harness 0.2.2 开始提供；更早的版本使用默认图标。
+- **页面提示“归档管理不可用”：** 插件未能连接到后台服务。刷新页面或重启 DeepSeek Harness，并确认 DeepSeek Harness 版本和 Profile 插件受支持。
+- **自动归档没有运行：** 默认值为**从不**；应用必须正在运行；会话必须早于保留时长，且不能处于运行中、使用中、置顶、空白、有父会话、需要迁移或已归档状态。关闭的持久化会话是正常候选，每次扫描最多处理 50 个会话。
+- **某个会话无法删除：** 置顶和使用中的会话会被拒绝。找不到日志根目录、多个日志目录匹配，或日志头属于其他会话时也会拒绝。只有确认 DSH JSONL 根目录正确时才设置 `sessionLogRoot`，并查看 `plugin-state/session-archive-audit.log` 中记录的结果。
+- **删除后侧边栏中仍显示会话：** 关闭并重新打开设置，或刷新会话列表。如果仍然存在，请重启 DeepSeek Harness 并检查审计日志。
 
-## Local data and privacy
+## 本地数据与隐私
 
-The plugin has no telemetry, analytics, or network requests. Settings and deletion audit records are stored locally in the active DSH profile:
+插件不包含遥测、分析或网络请求。设置和删除审计记录保存在当前 DSH Profile 中：
 
-- `plugin-state/session-archive.json` — durable settings: the auto-archive choice (`autoArchiveEnabled` and `retentionDays`), scan interval, and an optional session-log root override. This file is created when settings are saved.
-- `plugin-state/session-archive-audit.log` — one JSON line per deletion outcome, rotated at about 1 MiB while keeping one previous generation as `.1`.
+- `plugin-state/session-archive.json`：持久化设置，包括自动归档选项（`autoArchiveEnabled` 与 `retentionDays`）、扫描间隔和可选的会话日志根目录覆盖。首次保存设置时创建该文件。
+- `plugin-state/session-archive-audit.log`：每次删除结果写入一行 JSON；约 1 MiB 时轮转，并保留一个旧版本 `.1`。
 
-Each DSH profile has its own `plugin-state` directory. To locate session logs for deletion, the plugin checks the optional `sessionLogRoot` setting, DSH's JSONL session-log configuration, and the default locations (`$DSH_HOME/sessions`, otherwise `~/.dsh/sessions`). Only existing directories are searched. Session logs remain in DSH's session storage until explicitly deleted. Audit records can contain session IDs and local log paths, so review and redact them before attaching them to a public issue.
+每个 DSH Profile 都有自己的 `plugin-state` 目录。执行删除时，插件会检查可选的 `sessionLogRoot` 设置、DSH 的 JSONL 会话日志配置，以及默认位置（`$DSH_HOME/sessions`，否则为 `~/.dsh/sessions`），并且只搜索实际存在的目录。除非明确执行永久删除，会话日志仍保留在 DSH 的会话存储中。审计记录可能包含会话 ID 和本地日志路径，附到公开 Issue 前请先检查并脱敏。
 
-## Development
+## 开发与测试
 
-Node.js 22 or newer is required. The project has no third-party runtime dependencies and does not require a dependency-install step for its tests.
+需要 Node.js 22 或更高版本。项目没有第三方运行时依赖，运行测试前不需要安装依赖。
 
 ```sh
 npm run check
@@ -134,10 +134,10 @@ npm test
 npm pack --dry-run
 ```
 
-Use `npm run test:host` or `npm run test:client` for focused iteration; Host tests use temporary profiles, synthetic sessions, and fake services, and Client tests load `client.js` through a mocked browser module loader. Do not run destructive tests against a real DSH profile.
+开发时可用 `npm run test:host` 或 `npm run test:client` 进行局部测试；Host 测试使用临时 Profile、合成会话和模拟服务，Client 测试通过模拟浏览器模块加载器加载 `client.js`。不要对真实 DSH Profile 执行破坏性测试。
 
-See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), and [CHANGELOG.md](CHANGELOG.md) for contribution, security, and release information. Coding agents should start with [AGENTS.md](AGENTS.md).
+贡献、安全和版本信息请参见 [CONTRIBUTING.md](CONTRIBUTING.md)、[SECURITY.md](SECURITY.md) 和 [CHANGELOG.md](CHANGELOG.md)。编码代理请先阅读 [AGENTS.md](AGENTS.md)。
 
-## License
+## 许可证
 
-Released under the [MIT License](LICENSE).
+基于 [MIT 许可证](LICENSE)发布。

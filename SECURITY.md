@@ -1,17 +1,19 @@
-# Security Policy
+# 安全策略
 
-## Supported versions
+[English](SECURITY.en.md)
 
-Security fixes are applied to the latest release and the `main` branch. Older releases may not receive fixes.
+## 支持的版本
 
-## Report a vulnerability
+安全修复仅应用于最新版本和 `main` 分支。旧版本可能不会收到修复。
 
-Use [GitHub private vulnerability reporting](https://github.com/ailawu0409/dsh-session-archive/security/advisories/new) instead of a public issue. Include affected versions, reproduction steps using synthetic data, impact, and a suggested mitigation when available.
+## 报告漏洞
 
-Do not include real session content, credentials, access tokens, private keys, or unredacted local paths. Maintainers will acknowledge reports as soon as reasonably possible and coordinate disclosure after a fix is available.
+请使用 [GitHub 私密漏洞报告](https://github.com/ailawu0409/dsh-session-archive/security/advisories/new)，不要在公开 issue 中报告。请提供受影响的版本、使用合成数据的复现步骤、影响，以及（在可行时）建议的缓解措施。
 
-## Data safety
+请不要包含真实会话内容、凭据、访问令牌、私钥或未经脱敏的本地路径。维护者会尽快确认收到的报告，并在修复可用后协调披露。
 
-This plugin can permanently delete session logs after explicit confirmation. Automatic archiving is disabled by default, but users should still back up important data before enabling automation or testing deletion.
+## 数据安全
 
-When testing or reporting deletion-related issues, use a disposable DSH profile and synthetic session data. Never test destructive behavior against real sessions.
+本插件可在用户明确确认后永久删除会话日志。自动归档默认关闭，但用户在启用自动化或测试删除前仍应备份重要数据。
+
+在测试或报告与删除相关的问题时，请使用一次性 DSH Profile 与合成的会话数据。切勿针对真实会话测试破坏性行为。
